@@ -1,0 +1,794 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+
+    <application
+        android:name=".MusicApp"
+        android:label="Keystone"
+        android:icon="@mipmap/ic_launcher"
+        android:largeHeap="true">
+        <activity
+            android:name="com.aurora.music.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <meta-data
+                android:name="io.flutter.embedding.android.NormalTheme"
+                android:resource="@style/NormalTheme" />
+        </activity>
+
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
+
+        <service
+            android:name="com.aurora.music.playback.PlaybackService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaLibraryService" />
+                <action android:name="androidx.media3.session.MediaSessionService" />
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+
+        <receiver
+            android:name="com.aurora.music.widget.NowPlayingWidget"
+            android:exported="true"
+            android:label="Now Playing">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/now_playing_widget_info" />
+        </receiver>
+
+        <!-- audio_service (iOS/macOS only) would otherwise steal hardware media buttons on Android. -->
+        <service android:name="com.ryanheise.audioservice.AudioService" tools:node="remove" />
+        <receiver android:name="com.ryanheise.audioservice.MediaButtonReceiver" tools:node="remove" />
+
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+        <activity-alias
+            android:name="com.aurora.music.Icon_aura"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_aura"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_aura"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_aura"
+            android:label="Aura"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_keystone"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_keystone"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_keystone"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_keystone"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_deck"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_deck"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_deck"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_deck"
+            android:label="Deck"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_volt"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_volt"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_volt"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_volt"
+            android:label="Volt"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_axis"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_axis"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_axis"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_axis"
+            android:label="Axis"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_starlight"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_starlight"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_starlight"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_starlight"
+            android:label="Starlight"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_pressing"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_pressing"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_pressing"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_pressing"
+            android:label="Pressing"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_midnights"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_midnights"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_midnights"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_midnights"
+            android:label="Midnights"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_glassnote"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_glassnote"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_glassnote"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_glassnote"
+            android:label="Glass Note"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_halo"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_halo"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_halo"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_halo"
+            android:label="Halo"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_pulse"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_pulse"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_pulse"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_pulse"
+            android:label="Pulse"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_ember"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_ember"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_ember"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_ember"
+            android:label="Ember"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_mercury"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_mercury"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_mercury"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_mercury"
+            android:label="Mercury"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_genesis"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_genesis"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_genesis"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_genesis"
+            android:label="Genesis"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_prism"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_prism"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_prism"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_prism"
+            android:label="Prism"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_dust"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_dust"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_dust"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_dust"
+            android:label="Dust"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_voyager"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_voyager"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_voyager"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_voyager"
+            android:label="Voyager"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_crate"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_crate"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_crate"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_crate"
+            android:label="Crate"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_molten"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_molten"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_molten"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_molten"
+            android:label="Molten"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_nightspin"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_nightspin"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_nightspin"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_nightspin"
+            android:label="Nightspin"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_vortex"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_vortex"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_vortex"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_vortex"
+            android:label="Vortex"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_chrome"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_chrome"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_chrome"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_chrome"
+            android:label="Chrome"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_cobalt"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_cobalt"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_cobalt"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_cobalt"
+            android:label="Cobalt"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_afterglow"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_afterglow"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_afterglow"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_afterglow"
+            android:label="Afterglow"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_soundstar"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_soundstar"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_soundstar"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_soundstar"
+            android:label="Soundstar"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_spotify"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_spotify"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_spotify"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_spotify"
+            android:label="Spotify"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_applemusic"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_applemusic"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_applemusic"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_applemusic"
+            android:label="Apple Music"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_keycapkeystone"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_keycapkeystone"
+            android:label="Keystone"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_keycapkeystone"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_keycapkeystone"
+            android:label="Keystone Keycap"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_keycapmusic"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_keycapmusic"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_keycapmusic"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_keycapmusic"
+            android:label="Music Keycap"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.Icon_applewordmark"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_applewordmark"
+            android:label="Keystone"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.aurora.music.IconN_applewordmark"
+            android:targetActivity="com.aurora.music.MainActivity"
+            android:icon="@mipmap/ic_applewordmark"
+            android:label="Music Wordmark"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    </application>
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+    </queries>
+</manifest>
