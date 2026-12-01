@@ -27,7 +27,8 @@ Uri? _googleVideo(String? url) {
       uri.scheme != 'https' ||
       uri.userInfo.isNotEmpty ||
       uri.port != 443 ||
-      !(uri.host == 'googlevideo.com' || uri.host.endsWith('.googlevideo.com'))) {
+      !(uri.host == 'googlevideo.com' ||
+          uri.host.endsWith('.googlevideo.com'))) {
     return null;
   }
   return uri;

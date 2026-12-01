@@ -128,7 +128,6 @@ class AppController {
     });
   }
 
-
   // ---- Sleep timer: pauses after a set time (fading out over the last 15 s) or when the current song ends ----
 
   /// When playback will stop (ms since epoch), -1 for "end of this song", 0 when off.

@@ -40,11 +40,6 @@ android {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         }
     }
-
-    lint {
-        checkReleaseBuilds = false
-        abortOnError = false
-    }
 }
 
 // NewPipeExtractor v0.26.3. native/android/java carries BitChord's patched Utils.java at the same

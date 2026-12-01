@@ -64,16 +64,16 @@ class _BootState extends State<_Boot> {
 
   @override
   Widget build(BuildContext context) => FutureBuilder<void>(
-        future: _ready,
-        builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) return const _Splash();
-          if (snap.hasError) {
-            _record(snap.error!, snap.stackTrace, where: 'startup');
-            return _StartupError(onRetry: _retry);
-          }
-          return const AuroraApp();
-        },
-      );
+    future: _ready,
+    builder: (context, snap) {
+      if (snap.connectionState != ConnectionState.done) return const _Splash();
+      if (snap.hasError) {
+        _record(snap.error!, snap.stackTrace, where: 'startup');
+        return _StartupError(onRetry: _retry);
+      }
+      return const AuroraApp();
+    },
+  );
 }
 
 class _Splash extends StatelessWidget {
@@ -81,9 +81,15 @@ class _Splash extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const ColoredBox(
-        color: Color(0xFF181819),
-        child: Center(child: SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))),
-      );
+    color: Color(0xFF181819),
+    child: Center(
+      child: SizedBox(
+        width: 28,
+        height: 28,
+        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+      ),
+    ),
+  );
 }
 
 class _StartupError extends StatelessWidget {
@@ -92,26 +98,36 @@ class _StartupError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData.dark(useMaterial3: true),
-        home: Scaffold(
-          body: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('Music could not start', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 12),
-                  Expanded(child: SingleChildScrollView(child: SelectableText(startupLog.join('\n\n'), style: const TextStyle(fontSize: 12)))),
-                  const SizedBox(height: 12),
-                  FilledButton(onPressed: onRetry, child: const Text('Try again')),
-                ],
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData.dark(useMaterial3: true),
+    home: Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Music could not start',
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
               ),
-            ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: SelectableText(
+                    startupLog.join('\n\n'),
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              FilledButton(onPressed: onRetry, child: const Text('Try again')),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class AuroraApp extends StatelessWidget {
@@ -119,18 +135,28 @@ class AuroraApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: AppController.I.settings,
-        builder: (context, _) => MaterialApp(
-          title: 'Keystone',
-          debugShowCheckedModeBanner: false,
-          theme: buildTheme(Brightness.light, style: currentUiStyle(), accent: AppController.I.settings.accentIndex, amoled: AppController.I.settings.amoled),
-          darkTheme: buildTheme(Brightness.dark, style: currentUiStyle(), accent: AppController.I.settings.accentIndex, amoled: AppController.I.settings.amoled),
-          themeMode: switch (AppController.I.settings.themeMode) {
-            'light' => ThemeMode.light,
-            'dark' => ThemeMode.dark,
-            _ => ThemeMode.system,
-          },
-          home: const Shell(),
-        ),
-      );
+    listenable: AppController.I.settings,
+    builder: (context, _) => MaterialApp(
+      title: 'Keystone',
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(
+        Brightness.light,
+        style: currentUiStyle(),
+        accent: AppController.I.settings.accentIndex,
+        amoled: AppController.I.settings.amoled,
+      ),
+      darkTheme: buildTheme(
+        Brightness.dark,
+        style: currentUiStyle(),
+        accent: AppController.I.settings.accentIndex,
+        amoled: AppController.I.settings.amoled,
+      ),
+      themeMode: switch (AppController.I.settings.themeMode) {
+        'light' => ThemeMode.light,
+        'dark' => ThemeMode.dark,
+        _ => ThemeMode.system,
+      },
+      home: const Shell(),
+    ),
+  );
 }
