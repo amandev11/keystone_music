@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/w_blur" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="@drawable/w_bg" android:clipToOutline="true" android:contentDescription="@null" android:scaleType="centerCrop" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:gravity="center_vertical" android:orientation="horizontal" android:padding="10dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:background="@drawable/w_ipod_screen" android:gravity="center_vertical" android:orientation="horizontal" android:padding="8dp">
+            <ImageView android:id="@+id/w_art" android:layout_width="52dp" android:layout_height="52dp"
+                android:background="@drawable/w_art_bg" android:clipToOutline="true" android:contentDescription="@null" android:scaleType="centerCrop" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp"
+                android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:ellipsize="end" android:maxLines="2" android:textColor="#FFFFFFFF" android:textSize="13sp" android:textStyle="bold" />
+                <TextView android:id="@+id/w_artist" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:ellipsize="end" android:maxLines="1" android:textColor="#AAFFFFFF" android:textSize="11sp" />
+            </LinearLayout>
+        </LinearLayout>
+        <FrameLayout android:layout_width="92dp" android:layout_height="92dp" android:layout_marginStart="10dp"
+            android:background="@drawable/w_ipod_wheel">
+            <FrameLayout android:layout_width="34dp" android:layout_height="34dp" android:layout_gravity="center"
+                android:background="@drawable/w_ipod_center" />
+            <ImageButton android:id="@+id/w_prev" android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="start|center_vertical"
+                android:background="@null" android:contentDescription="@string/widget_previous" android:padding="6dp" android:scaleType="fitCenter" android:src="@drawable/ic_w_prev" />
+            <ImageButton android:id="@+id/w_next" android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="end|center_vertical"
+                android:background="@null" android:contentDescription="@string/widget_next" android:padding="6dp" android:scaleType="fitCenter" android:src="@drawable/ic_w_next" />
+            <ImageButton android:id="@+id/w_play" android:layout_width="34dp" android:layout_height="30dp" android:layout_gravity="bottom|center_horizontal"
+                android:background="@null" android:contentDescription="@string/widget_play_pause" android:padding="6dp" android:scaleType="fitCenter" android:src="@drawable/ic_w_play" />
+        </FrameLayout>
+    </LinearLayout>
+</FrameLayout>

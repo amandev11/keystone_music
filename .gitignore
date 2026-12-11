@@ -1,0 +1,14 @@
+.dart_tool/
+build/
+.flutter-plugins*
+*.iml
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+key.properties
+.idea/
+.metadata

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/w_blur" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="@drawable/w_retro_face" android:contentDescription="@null" android:scaleType="centerCrop" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="3dp">
+        <TextView android:layout_width="match_parent" android:layout_height="20dp" android:background="@drawable/w_retro_title"
+            android:gravity="center_vertical" android:paddingStart="6dp" android:text="CD Player" android:textColor="#FFFFFFFF"
+            android:textSize="12sp" android:textStyle="bold" android:typeface="monospace" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:gravity="center_vertical" android:orientation="horizontal" android:padding="8dp">
+            <ImageView android:id="@+id/w_art" android:layout_width="56dp" android:layout_height="56dp"
+                android:background="@drawable/w_retro_field" android:contentDescription="@null" android:padding="2dp" android:scaleType="centerCrop" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp"
+                android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/w_artist" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:background="@drawable/w_retro_field" android:ellipsize="end" android:maxLines="1" android:padding="3dp"
+                    android:textColor="#FF000000" android:textSize="12sp" android:typeface="monospace" />
+                <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" android:background="@drawable/w_retro_field" android:ellipsize="end" android:maxLines="1"
+                    android:padding="3dp" android:textColor="#FF000000" android:textSize="12sp" android:typeface="monospace" />
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:orientation="horizontal">
+                    <ImageButton android:id="@+id/w_prev" android:layout_width="34dp" android:layout_height="24dp" android:background="@drawable/w_retro_face"
+                        android:contentDescription="@string/widget_previous" android:padding="4dp" android:scaleType="fitCenter" android:src="@drawable/ic_w_prev" />
+                    <ImageButton android:id="@+id/w_play" android:layout_width="44dp" android:layout_height="24dp" android:layout_marginStart="3dp" android:layout_marginEnd="3dp"
+                        android:background="@drawable/w_retro_face" android:contentDescription="@string/widget_play_pause" android:padding="4dp" android:scaleType="fitCenter" android:src="@drawable/ic_w_play" />
+                    <ImageButton android:id="@+id/w_next" android:layout_width="34dp" android:layout_height="24dp" android:background="@drawable/w_retro_face"
+                        android:contentDescription="@string/widget_next" android:padding="4dp" android:scaleType="fitCenter" android:src="@drawable/ic_w_next" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

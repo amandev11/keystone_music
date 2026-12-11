@@ -1,0 +1,297 @@
+name: Build all platforms
+
+# One workflow, every platform:
+#   Android + Chromebook : Keystone-android.apk   (one APK for phones and for Chromebooks - phones use arm64, x86_64
+#                                               Chromebooks use x64; install it from the Play-less "Files" app)
+#   iPhone / iPad        : Keystone-ios-widget.ipa, Keystone-ios-no-widget.ipa  (unsigned: install with AltStore / SideStore)
+#   macOS                : Keystone-macos.zip     (unsigned .app: right-click -> Open the first time)
+#   Windows              : Keystone-windows.zip   (unzip and run Keystone.exe)
+#   Linux / Chromebook   : Keystone-linux.tar.gz  (for ChromeOS "Linux development environment" and other Linux)
+#
+# Run it from the Actions tab ("Run workflow"). Tick "Publish a GitHub release" to also get a Releases page with
+# every file attached (push a tag like v1.0.0 to do the same automatically).
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Publish a GitHub release with all files
+        type: boolean
+        default: false
+      android_only:
+        description: Build only Android + Chromebook
+        type: boolean
+        default: false
+  push:
+    branches: [master, feat/player-controls]
+    tags: ['v*']
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_CHANNEL: stable
+
+jobs:
+  quality:
+    name: Analyze and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ env.FLUTTER_CHANNEL }}
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+
+  check-secrets:
+    name: Check repository secrets
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/feat/player-controls'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify required repository secrets
+        env:
+          PO_TOKEN_API_KEY: ${{ secrets.PO_TOKEN_API_KEY }}
+          PO_TOKEN_REQUEST_KEY: ${{ secrets.PO_TOKEN_REQUEST_KEY }}
+          JIOSAAVN_DES_KEY: ${{ secrets.JIOSAAVN_DES_KEY }}
+          REQUIRE_SECRETS: ${{ inputs.release == true || startsWith(github.ref, 'refs/tags/v') }}
+        run: |
+          missing=()
+          [[ -n "$PO_TOKEN_API_KEY" ]] || missing+=(PO_TOKEN_API_KEY)
+          [[ -n "$PO_TOKEN_REQUEST_KEY" ]] || missing+=(PO_TOKEN_REQUEST_KEY)
+          [[ -n "$JIOSAAVN_DES_KEY" ]] || missing+=(JIOSAAVN_DES_KEY)
+          if ((${#missing[@]})); then
+            if [[ "$REQUIRE_SECRETS" == "true" ]]; then
+              echo "::error::Missing required repository secrets: ${missing[*]}"
+              exit 1
+            fi
+            echo "::warning::Missing optional repository secrets: ${missing[*]}; related integrations will be unavailable."
+          fi
+
+  android:
+    name: Android + Chromebook (APK)
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/feat/player-controls'
+    runs-on: ubuntu-latest
+    needs: [quality, check-secrets]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ env.FLUTTER_CHANNEL }}
+          cache: true
+      - name: Generate platform folders
+        run: python3 tool_setup.py
+      - run: flutter pub get
+      - name: Build APK (arm, arm64 and x86_64 for Chromebooks)
+        run: |
+          flutter build apk --release --target-platform android-arm,android-arm64,android-x64 \
+            --dart-define=PO_TOKEN_API_KEY=${{ secrets.PO_TOKEN_API_KEY }} \
+            --dart-define=PO_TOKEN_REQUEST_KEY=${{ secrets.PO_TOKEN_REQUEST_KEY }} \
+            --dart-define=JIOSAAVN_DES_KEY=${{ secrets.JIOSAAVN_DES_KEY }}
+      - run: cp build/app/outputs/flutter-apk/app-release.apk Keystone-android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Keystone-android
+          path: Keystone-android.apk
+          if-no-files-found: error
+
+  ios:
+    name: iPhone / iPad (unsigned IPA)
+    if: (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/feat/player-controls') && inputs.android_only != true
+    runs-on: macos-latest
+    needs: [quality, check-secrets]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ env.FLUTTER_CHANNEL }}
+          cache: true
+      - name: Generate platform folders
+        run: python3 tool_setup.py
+      - run: flutter pub get
+      - name: Add Siri (App Intents)
+        continue-on-error: true
+        run: ruby tool_setup_ios_intents.rb
+      - name: Add alternate app icons
+        continue-on-error: true
+        run: ruby tool_setup_ios_icons.rb
+      - name: Build without widget
+        run: |
+          flutter build ios --release --no-codesign \
+            --dart-define=PO_TOKEN_API_KEY=${{ secrets.PO_TOKEN_API_KEY }} \
+            --dart-define=PO_TOKEN_REQUEST_KEY=${{ secrets.PO_TOKEN_REQUEST_KEY }} \
+            --dart-define=JIOSAAVN_DES_KEY=${{ secrets.JIOSAAVN_DES_KEY }}
+          rm -rf Payload && mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qr Keystone-ios-no-widget.ipa Payload
+          rm -rf Payload
+      - name: Add the iOS widget
+        id: widget
+        continue-on-error: true
+        run: |
+          ruby tool_setup_ios_widget.rb
+          cd ios && pod install && cd ..
+          flutter build ios --release --no-codesign \
+            --dart-define=PO_TOKEN_API_KEY=${{ secrets.PO_TOKEN_API_KEY }} \
+            --dart-define=PO_TOKEN_REQUEST_KEY=${{ secrets.PO_TOKEN_REQUEST_KEY }} \
+            --dart-define=JIOSAAVN_DES_KEY=${{ secrets.JIOSAAVN_DES_KEY }}
+          test -d build/ios/iphoneos/Runner.app/PlugIns/AuroraWidget.appex
+          brew install ldid
+          ldid -S"ios/Runner/Runner.entitlements" build/ios/iphoneos/Runner.app/Runner
+          ldid -S"ios/AuroraWidget/AuroraWidget.entitlements" build/ios/iphoneos/Runner.app/PlugIns/AuroraWidget.appex/AuroraWidget
+          rm -rf Payload && mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qr Keystone-ios-widget.ipa Payload
+      - name: Widget build note
+        if: ${{ steps.widget.outcome == 'failure' }}
+        run: echo "::warning::The widget build failed; only Keystone-ios-no-widget.ipa was produced."
+      - name: Add CarPlay
+        id: carplay
+        continue-on-error: true
+        run: |
+          ruby tool_setup_ios_carplay.rb
+          cd ios && pod install && cd ..
+          flutter build ios --release --no-codesign \
+            --dart-define=PO_TOKEN_API_KEY=${{ secrets.PO_TOKEN_API_KEY }} \
+            --dart-define=PO_TOKEN_REQUEST_KEY=${{ secrets.PO_TOKEN_REQUEST_KEY }} \
+            --dart-define=JIOSAAVN_DES_KEY=${{ secrets.JIOSAAVN_DES_KEY }}
+          brew list ldid >/dev/null 2>&1 || brew install ldid
+          ldid -S"ios/Runner/Runner.entitlements" build/ios/iphoneos/Runner.app/Runner
+          if [ -d build/ios/iphoneos/Runner.app/PlugIns/AuroraWidget.appex ]; then
+            ldid -S"ios/AuroraWidget/AuroraWidget.entitlements" build/ios/iphoneos/Runner.app/PlugIns/AuroraWidget.appex/AuroraWidget
+          fi
+          rm -rf Payload && mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qr Keystone-ios-carplay.ipa Payload
+      - name: CarPlay build note
+        if: ${{ steps.carplay.outcome == 'failure' }}
+        run: echo "::warning::The CarPlay build failed; the other IPAs are unaffected."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Keystone-ios
+          path: |
+            Keystone-ios-no-widget.ipa
+            Keystone-ios-widget.ipa
+            Keystone-ios-carplay.ipa
+          if-no-files-found: error
+
+  macos:
+    name: macOS
+    if: (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/feat/player-controls') && inputs.android_only != true
+    runs-on: macos-latest
+    needs: [quality, check-secrets]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ env.FLUTTER_CHANNEL }}
+          cache: true
+      - name: Generate platform folders
+        run: python3 tool_setup.py
+      - run: flutter pub get
+      - run: |
+          flutter build macos --release \
+            --dart-define=PO_TOKEN_API_KEY=${{ secrets.PO_TOKEN_API_KEY }} \
+            --dart-define=PO_TOKEN_REQUEST_KEY=${{ secrets.PO_TOKEN_REQUEST_KEY }} \
+            --dart-define=JIOSAAVN_DES_KEY=${{ secrets.JIOSAAVN_DES_KEY }}
+      - name: Zip the app
+        run: |
+          APP=$(ls -d build/macos/Build/Products/Release/*.app | head -n 1)
+          ditto -c -k --sequesterRsrc --keepParent "$APP" Keystone-macos.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Keystone-macos
+          path: Keystone-macos.zip
+          if-no-files-found: error
+
+  windows:
+    name: Windows
+    if: (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/feat/player-controls') && inputs.android_only != true
+    runs-on: windows-latest
+    needs: [quality, check-secrets]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ env.FLUTTER_CHANNEL }}
+          cache: true
+      - name: Generate platform folders
+        shell: pwsh
+        run: python tool_setup.py
+      - run: flutter pub get
+      - run: |
+          flutter build windows --release `
+            --dart-define=PO_TOKEN_API_KEY=${{ secrets.PO_TOKEN_API_KEY }} `
+            --dart-define=PO_TOKEN_REQUEST_KEY=${{ secrets.PO_TOKEN_REQUEST_KEY }} `
+            --dart-define=JIOSAAVN_DES_KEY=${{ secrets.JIOSAAVN_DES_KEY }}
+      - name: Zip the app
+        shell: pwsh
+        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath Keystone-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Keystone-windows
+          path: Keystone-windows.zip
+          if-no-files-found: error
+
+  linux:
+    name: Linux / Chromebook (Linux environment)
+    if: (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/feat/player-controls') && inputs.android_only != true
+    runs-on: ubuntu-latest
+    needs: [quality, check-secrets]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libmpv-dev mpv libasound2-dev libsecret-1-dev libjsoncpp-dev
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ env.FLUTTER_CHANNEL }}
+          cache: true
+      - name: Generate platform folders
+        run: python3 tool_setup.py
+      - run: flutter pub get
+      - run: |
+          flutter build linux --release \
+            --dart-define=PO_TOKEN_API_KEY=${{ secrets.PO_TOKEN_API_KEY }} \
+            --dart-define=PO_TOKEN_REQUEST_KEY=${{ secrets.PO_TOKEN_REQUEST_KEY }} \
+            --dart-define=JIOSAAVN_DES_KEY=${{ secrets.JIOSAAVN_DES_KEY }}
+      - name: Pack the bundle
+        run: tar -C build/linux/x64/release/bundle -czf Keystone-linux.tar.gz .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Keystone-linux
+          path: Keystone-linux.tar.gz
+          if-no-files-found: error
+
+  release:
+    name: GitHub release
+    needs: [android, ios, macos, windows, linux]
+    if: ${{ always() && (startsWith(github.ref, 'refs/tags/v') || inputs.release == true) && inputs.android_only != true && needs.android.result != 'cancelled' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: ls -lR dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('build-{0}', github.run_number) }}
+          name: Keystone ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('build {0}', github.run_number) }}
+          files: dist/*
+          fail_on_unmatched_files: false

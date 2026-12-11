@@ -1,0 +1,79 @@
+name: CodeQL
+
+on:
+  push:
+    branches: [master, feat/player-controls]
+  pull_request:
+    branches: [master]
+  schedule:
+    - cron: '37 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  security-events: write
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: actions
+            runner: ubuntu-latest
+            build-mode: none
+          - language: java-kotlin
+            runner: ubuntu-latest
+            build-mode: manual
+          - language: javascript-typescript
+            runner: ubuntu-latest
+            build-mode: none
+          - language: python
+            runner: ubuntu-latest
+            build-mode: none
+          - language: ruby
+            runner: ubuntu-latest
+            build-mode: none
+          - language: swift
+            runner: macos-latest
+            build-mode: manual
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        if: matrix.language == 'java-kotlin'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        if: matrix.language == 'java-kotlin' || matrix.language == 'swift'
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Flutter platform files
+        if: matrix.language == 'java-kotlin' || matrix.language == 'swift'
+        run: python3 tool_setup.py
+      - name: Resolve Flutter dependencies
+        if: matrix.language == 'java-kotlin' || matrix.language == 'swift'
+        run: flutter pub get
+      - name: Prepare macOS Xcode configuration
+        if: matrix.language == 'swift'
+        run: flutter build macos --config-only
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+      - name: Build Android sources for CodeQL
+        if: matrix.language == 'java-kotlin'
+        run: flutter build apk --debug
+      - name: Build macOS sources for CodeQL
+        if: matrix.language == 'swift'
+        run: |
+          cd macos
+          pod install
+          xcodebuild -workspace Runner.xcworkspace -scheme Runner -configuration Debug \
+            -destination 'platform=macOS,name=Any Mac' CODE_SIGNING_ALLOWED=NO clean build
+      - uses: github/codeql-action/analyze@v4
