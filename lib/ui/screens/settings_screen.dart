@@ -1,10 +1,5 @@
-import 'package:file_picker/file_picker.dart';
-
-import 'dart:typed_data';
-
 import '../widgets/apple.dart';
 
-import 'dart:convert';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart'
@@ -230,47 +225,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
     );
-  }
-
-  Future<void> _backup(BuildContext context) async {
-    final msg = ScaffoldMessenger.of(context);
-    try {
-      final bytes = Uint8List.fromList(
-        utf8.encode(
-          const JsonEncoder.withIndent(' ').convert(s.exportBackup()),
-        ),
-      );
-      final path = await FilePicker.platform.saveFile(
-        dialogTitle: 'Save backup',
-        fileName: 'keystone_backup.json',
-        bytes: bytes,
-      );
-      if (path != null)
-        msg.showSnackBar(const SnackBar(content: Text('Backup saved')));
-    } catch (e) {
-      msg.showSnackBar(SnackBar(content: Text('Backup failed: $e')));
-    }
-  }
-
-  Future<void> _restore(BuildContext context) async {
-    final msg = ScaffoldMessenger.of(context);
-    try {
-      final r = await FilePicker.platform.pickFiles(
-        type: FileType.any,
-        withData: true,
-      );
-      final data = r?.files.single.bytes;
-      if (data == null) return;
-      final n = s.importBackup(
-        jsonDecode(utf8.decode(data)) as Map<String, dynamic>,
-      );
-      setState(() {});
-      msg.showSnackBar(SnackBar(content: Text('Restored $n playlists')));
-    } catch (e) {
-      msg.showSnackBar(
-        SnackBar(content: Text('That file is not a Keystone backup ($e)')),
-      );
-    }
   }
 
   @override
